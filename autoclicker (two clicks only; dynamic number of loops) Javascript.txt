@@ -1,0 +1,62 @@
+// Function to create the delay
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+async function startVettingLoop() {
+    // --- STEP 0: ASK USER FOR NUMBER OF LOOPS ---
+    let userInput = prompt("How many times do you want to loop?", "50");
+    
+    // Convert text to number
+    let totalLoops = parseInt(userInput);
+
+    // Safety check: If user cancels or enters text, stop.
+    if (isNaN(totalLoops) || totalLoops <= 0) {
+        console.log("Invalid number or cancelled. Script stopped.");
+        return;
+    }
+
+    console.log(`--- Starting Automation for ${totalLoops} Loops ---`);
+
+    for (let i = 1; i <= totalLoops; i++) {
+        
+        // --- STEP 1: FIND AND CLICK "GOOD" ---
+        // Looks for the radio button or label containing "Good"
+        let goodBtn = document.evaluate(
+            "//label[contains(., 'Good')] | //span[contains(., 'Good')]", 
+            document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null
+        ).singleNodeValue;
+
+        if (goodBtn) {
+            goodBtn.click();
+            // console.log(`[${i}/${totalLoops}] Selected 'Good'`);
+        } else {
+            console.error(`[${i}/${totalLoops}] ERROR: Could not find 'Good'. Stopping.`);
+            break; 
+        }
+
+        // Small pause to let the UI register the radio selection
+        await sleep(100);
+
+        // --- STEP 2: FIND AND CLICK "COMMENT AND CONTINUE" ---
+        // Looks for the button with specific text
+        let submitBtn = document.evaluate(
+            "//*[contains(text(), 'Comment and Continue')]", 
+            document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null
+        ).singleNodeValue;
+
+        if (submitBtn) {
+            submitBtn.click();
+            console.log(`[${i}/${totalLoops}] Completed.`);
+        } else {
+            console.error(`[${i}/${totalLoops}] ERROR: Could not find submit button.`);
+            break;
+        }
+
+        // --- STEP 3: WAIT 500ms BEFORE NEXT LOOP ---
+        await sleep(500);
+    }
+    
+    alert("Automation Finished!");
+    console.log("--- Automation Finished ---");
+}
+
+startVettingLoop();
